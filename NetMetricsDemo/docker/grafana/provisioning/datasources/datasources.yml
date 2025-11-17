@@ -1,0 +1,33 @@
+# Grafana datasources configuration
+apiVersion: 1
+
+datasources:
+  # Prometheus datasource for metrics
+  - name: Prometheus
+    type: prometheus
+    uid: prometheus-uid
+    access: proxy
+    url: http://prometheus:9090
+    isDefault: true
+    editable: true
+    basicAuth: false
+    jsonData:
+      httpMethod: POST
+      prometheusType: Prometheus
+      prometheusVersion: 2.48.0
+      timeout: 60
+      timeInterval: 15s
+
+  # Jaeger datasource for traces
+  - name: Jaeger
+    type: jaeger
+    uid: jaeger-uid
+    access: proxy
+    url: http://jaeger:16686
+    editable: true
+    basicAuth: false
+    jsonData:
+      httpMethod: GET
+      tracesToMetrics:
+        datasourceUid: "prometheus-uid"
+        tags: [{ key: "service.name", value: "service" }]

@@ -1,0 +1,48 @@
+# AlertManager configuration for NetMetrics Demo
+global:
+  resolve_timeout: 5m
+
+# Templates for notifications (opcional)
+# templates:
+#   - "/etc/alertmanager/templates/*.tmpl"
+
+# Route configuration
+route:
+  group_by: ["alertname", "cluster", "service"]
+  group_wait: 10s
+  group_interval: 10s
+  repeat_interval: 1h
+  receiver: web.hook
+
+# Receivers define notification destinations
+receivers:
+  - name: "web.hook"
+    webhook_configs:
+      - url: "http://localhost:5001/webhook"
+        send_resolved: true
+        http_config:
+          basic_auth:
+            username: "webhook-user"
+            password: "webhook-password"
+
+  - name: "email-alerts"
+    webhook_configs:
+      - url: "http://localhost:5002/email-webhook"
+        send_resolved: true
+
+# Inhibition rules to mute alerts based on other alerts
+inhibit_rules:
+  - source_match:
+      severity: "critical"
+    target_match:
+      severity: "warning"
+    equal: ["alertname", "cluster", "service"]
+# Silence specific alerts temporarily
+# silences:
+#   - matchers:
+#       - name: alertname
+#         value: HighErrorRate
+#     starts_at: 2024-01-01T00:00:00Z
+#     ends_at: 2024-01-01T01:00:00Z
+#     created_by: admin
+#     comment: Maintenance window

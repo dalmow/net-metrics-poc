@@ -1,0 +1,14 @@
+# Grafana dashboard provisioning configuration
+apiVersion: 1
+
+providers:
+  - name: "NetMetrics Dashboards"
+    org_id: 1
+    folder: "NetMetrics Demo"
+    folderUid: "netmetrics"
+    type: file
+    disableDeletion: false
+    updateIntervalSeconds: 10
+    allowUiUpdates: true
+    options:
+      path: /var/lib/grafana/dashboards

@@ -1,0 +1,137 @@
+# OpenTelemetry Collector configuration for NetMetrics Demo
+# Receives telemetry via OTLP and exports to Prometheus, Jaeger, etc.
+
+receivers:
+  # OTLP receiver for gRPC and HTTP protocols
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+        cors:
+          allowed_origins:
+            - "*"
+          allowed_headers:
+            - "*"
+
+  # Prometheus receiver to scrape metrics from services
+  prometheus:
+    config:
+      scrape_configs:
+        - job_name: "otel-collector"
+          scrape_interval: 10s
+          static_configs:
+            - targets: ["localhost:8888"]
+        - job_name: "netmetrics-demo"
+          scrape_interval: 5s
+          static_configs:
+            - targets: ["host.docker.internal:8080"] # Se expor métricas Prometheus
+
+processors:
+  # Batch processor for better performance
+  batch:
+    timeout: 1s
+    send_batch_size: 1024
+    send_batch_max_size: 2048
+
+  # Memory limiter to prevent OOM
+  memory_limiter:
+    limit_mib: 512
+    spike_limit_mib: 128
+    check_interval: 1s
+
+  # Resource processor to add/modify resource attributes
+  resource:
+    attributes:
+      - key: service.instance.id
+        value: "${env:HOSTNAME}"
+        action: upsert
+      - key: deployment.environment
+        value: "demo"
+        action: upsert
+
+  # Attributes processor for metrics
+  attributes/metrics:
+    actions:
+      - key: service_name
+        from_attribute: service.name
+        action: insert
+      - key: service_version
+        from_attribute: service.version
+        action: insert
+
+exporters:
+  # Prometheus exporter for metrics
+  prometheus:
+    endpoint: "0.0.0.0:8889"
+    const_labels:
+      collector: "otel-collector"
+    send_timestamps: true
+    metric_expiration: 180m
+    enable_open_metrics: true
+
+  # OTLP exporter for Jaeger traces (using OTLP protocol)
+  otlp/jaeger:
+    endpoint: jaeger:4317
+    tls:
+      insecure: true
+
+  # Logging exporter for debugging
+  logging:
+    loglevel: info
+    sampling_initial: 5
+    sampling_thereafter: 200
+
+  # Debug exporter for detailed output
+  debug:
+    verbosity: detailed
+    sampling_initial: 5
+    sampling_thereafter: 200
+
+extensions:
+  # Health check extension
+  health_check:
+    endpoint: 0.0.0.0:13133
+
+  # Performance profiler
+  pprof:
+    endpoint: 0.0.0.0:1888
+
+  # zPages for diagnostics
+  zpages:
+    endpoint: 0.0.0.0:55679
+
+  # Memory ballast extension
+  memory_ballast:
+    size_mib: 64
+
+service:
+  extensions: [health_check, pprof, zpages, memory_ballast]
+
+  pipelines:
+    # Metrics pipeline
+    metrics:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, attributes/metrics, batch]
+      exporters: [prometheus, logging]
+
+    # Traces pipeline (ready for future use)
+    traces:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [otlp/jaeger, logging]
+
+    # Logs pipeline (ready for future use)
+    logs:
+      receivers: [otlp]
+      processors: [memory_limiter, resource, batch]
+      exporters: [logging]
+
+  # Telemetry configuration for the collector itself
+  telemetry:
+    logs:
+      level: "info"
+    metrics:
+      address: 0.0.0.0:8888
+      level: "detailed"
