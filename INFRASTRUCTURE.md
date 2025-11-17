@@ -54,6 +54,9 @@ chmod +x start-infrastructure.sh
 ### Método 2: Podman Compose Manual
 
 ```bash
+# No diretório raiz do projeto
+cd /caminho/para/net-metrics
+
 # Iniciar todos os serviços
 podman-compose up -d
 
@@ -107,6 +110,24 @@ podman-compose logs -f otel-collector
 | **Latência APIs**         | `http_request_duration_seconds_bucket`     | Performance de APIs externas        |
 
 ## 🔧 Configuração Detalhada
+
+### Estrutura dos Arquivos
+
+```
+net-metrics/
+├── NetMetricsDemo/           # Aplicação .NET
+├── docker/                   # Configurações da infraestrutura
+│   ├── otel-collector.yml   # OpenTelemetry Collector
+│   ├── prometheus.yml       # Prometheus scraping config
+│   ├── alertmanager.yml     # AlertManager routing
+│   └── grafana/
+│       ├── provisioning/
+│       │   ├── datasources/ # Prometheus, Jaeger datasources
+│       │   └── dashboards/  # Dashboard provisioning
+│       └── dashboards/      # JSON dashboard files
+├── podman-compose.yml       # Orquestração Podman
+└── start-infrastructure.sh  # Script de inicialização
+```
 
 ### OpenTelemetry Collector (`docker/otel-collector.yml`)
 

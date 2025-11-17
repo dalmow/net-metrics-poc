@@ -9,17 +9,17 @@ help: ## Mostra esta ajuda
 
 # Aplicação .NET
 install: ## Instalar dependências do projeto .NET
-	dotnet restore
+	cd NetMetricsDemo && dotnet restore
 
 build: ## Compilar a aplicação NetMetrics Demo
-	dotnet build --no-restore
+	cd NetMetricsDemo && dotnet build --no-restore
 
 run: build ## Executar a aplicação NetMetrics Demo
-	dotnet run --no-build
+	cd NetMetricsDemo && dotnet run --no-build
 
 clean: ## Limpar arquivos de build
-	dotnet clean
-	rm -rf bin/ obj/
+	cd NetMetricsDemo && dotnet clean
+	cd NetMetricsDemo && rm -rf bin/ obj/
 
 # Podman Infrastructure
 infrastructure: ## Iniciar toda a infraestrutura de observabilidade (Podman)
@@ -64,7 +64,7 @@ demo: infrastructure ## Iniciar infraestrutura e aplicação juntos
 	@echo "Aguardando infraestrutura ficar pronta..."
 	@sleep 10
 	@echo "🎮 Iniciando aplicação NetMetrics Demo..."
-	make run
+	$(MAKE) run
 
 restart: down up ## Reiniciar toda a infraestrutura
 

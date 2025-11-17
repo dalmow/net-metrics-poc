@@ -125,15 +125,23 @@ pip3 install podman-compose
 ### Estrutura do Projeto com Podman
 
 ```
-NetMetricsDemo/
+net-metrics/
+├── NetMetricsDemo/              # Aplicação .NET
+│   ├── Models/
+│   ├── Services/
+│   ├── Program.cs
+│   └── NetMetricsDemo.csproj
+├── docker/                      # Configurações dos serviços
+│   ├── otel-collector.yml
+│   ├── prometheus.yml
+│   ├── alertmanager.yml
+│   └── grafana/
+│       ├── provisioning/
+│       └── dashboards/
 ├── podman-compose.yml          # Compose file para Podman
-├── docker-compose.yml          # Mantido para compatibilidade
+├── docker-compose.yml          # Mantido para compatibilidade Docker
 ├── start-infrastructure.sh     # Script de inicialização (Podman)
-├── Makefile                    # Comandos automatizados
-└── docker/                     # Configurações dos serviços
-    ├── otel-collector.yml
-    ├── prometheus.yml
-    └── grafana/
+└── Makefile                    # Comandos automatizados
 ```
 
 ### Comandos Específicos do Projeto

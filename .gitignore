@@ -433,3 +433,12 @@ docker-compose.*.yml
 # Podman/Docker persistent data directories (if not using volumes)
 data/
 logs/
+
+# Infraestrutura - volumes persistentes (dados gerados pelos containers)
+*_data/
+prometheus_data/
+grafana_data/
+alertmanager_data/
+
+# Logs de containers
+container_logs/

@@ -13,16 +13,26 @@ Esta aplicação demonstra como implementar e configurar métricas customizadas 
 ## 🏗️ Arquitetura
 
 ```
-NetMetricsDemo/
-├── Models/
-│   └── ECommerceSimulator.cs    # Simulador de e-commerce
-├── Services/
-│   └── CustomMetricsService.cs  # Definição das métricas customizadas
-├── Program.cs                   # Configuração OpenTelemetry e execução
-├── NetMetricsDemo.csproj       # Dependências do projeto
+net-metrics/
+├── NetMetricsDemo/              # Aplicação .NET principal
+│   ├── Models/
+│   │   └── ECommerceSimulator.cs    # Simulador de e-commerce
+│   ├── Services/
+│   │   └── CustomMetricsService.cs  # Definição das métricas customizadas
+│   ├── Program.cs               # Configuração OpenTelemetry e execução
+│   └── NetMetricsDemo.csproj   # Dependências do projeto
+├── docker/                      # Configurações da infraestrutura
+│   ├── otel-collector.yml      # OpenTelemetry Collector config
+│   ├── prometheus.yml          # Prometheus config
+│   ├── alertmanager.yml        # AlertManager config
+│   └── grafana/                # Dashboards e datasources
 ├── podman-compose.yml          # Infraestrutura Podman
+├── docker-compose.yml          # Infraestrutura Docker (compatibilidade)
+├── start-infrastructure.sh     # Script de inicialização
+├── Makefile                    # Comandos automatizados
 ├── README.md                   # Esta documentação
-└── PODMAN_GUIDE.md             # Guia completo do Podman
+├── PODMAN_GUIDE.md             # Guia completo do Podman
+└── INFRASTRUCTURE.md           # Documentação da infraestrutura
 ```
 
 ## 📈 Métricas Implementadas
@@ -125,15 +135,16 @@ make health
 
 #### 3. Executar a Aplicação NetMetrics
 
-````bash
+```bash
+# Entrar no diretório da aplicação
+cd NetMetricsDemo
+
 # Restaurar dependências
 dotnet restore
 
-### 2. Executar a Aplicação
-
-```bash
+# Executar a aplicação
 dotnet run
-````
+```
 
 ### 3. Observar as Métricas
 
